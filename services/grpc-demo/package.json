@@ -1,0 +1,19 @@
+{
+  "name": "grpc-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "server": "tsx server.ts",
+    "client": "tsx client.ts",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.13.4",
+    "@grpc/proto-loader": "^0.7.15"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}
