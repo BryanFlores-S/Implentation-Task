@@ -1,21 +1,52 @@
 // use prisma-8
 
 model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+  id                 String             @id @onCreate(uuid())
+  fullName           String
+  email              String             @unique
+  passwordHash       String
+  role               String             @default("CLIENT")
+  clientAppointments Appointment[]      @relation("ClientAppointments")
+  staffAppointments  Appointment[]      @relation("StaffAppointments")
+  notifications      Notification[]
+  createdAt          DateTime           @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+model Service {
+  id              String             @id @onCreate(uuid())
+  name            String
+  description     String
+  durationMinutes Int
+  price           Float              @default(0)
+  isActive        Boolean            @default(true)
+  appointments    Appointment[]
+  createdAt       DateTime           @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}
+
+model Appointment {
+  id          String             @id @onCreate(uuid())
+  clientId    String
+  serviceId   String
+  staffId     String?
+  scheduledAt DateTime
+  status      String             @default("PENDING")
+  notes       String?
+  client      User               @relation("ClientAppointments", fields: [clientId], references: [id])
+  staff       User?              @relation("StaffAppointments", fields: [staffId], references: [id])
+  service     Service            @relation(fields: [serviceId], references: [id])
+  createdAt   DateTime           @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model Notification {
+  id            String   @id @onCreate(uuid())
+  userId        String
+  appointmentId String?
+  event         String
+  message       String
+  isRead        Boolean  @default(false)
+  user          User     @relation(fields: [userId], references: [id])
+  createdAt     DateTime @default(now()) @onCreate(now())
 }
