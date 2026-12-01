@@ -1,0 +1,8 @@
+﻿{
+  "name": "reservation-appointment-monorepo",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "services/*"
+  ]
+}
