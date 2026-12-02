@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "reservation-appointment-monorepo",
   "private": true,
   "workspaces": [
@@ -8,5 +8,8 @@
   "scripts": {
     "dev:web": "npm run dev --workspace=apps/web",
     "dev:api": "npm run dev --workspace=apps/api"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
   }
 }
