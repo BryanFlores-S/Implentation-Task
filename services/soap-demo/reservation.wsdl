@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="ReservationService"
+  targetNamespace="http://uce.edu.ec/reservation/soap"
+  xmlns:tns="http://uce.edu.ec/reservation/soap"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns="http://schemas.xmlsoap.org/wsdl/">
+
+  <message name="GetAppointmentStatusRequest">
+    <part name="appointmentId" type="xsd:string"/>
+  </message>
+  <message name="GetAppointmentStatusResponse">
+    <part name="status" type="xsd:string"/>
+  </message>
+
+  <portType name="ReservationPortType">
+    <operation name="GetAppointmentStatus">
+      <input message="tns:GetAppointmentStatusRequest"/>
+      <output message="tns:GetAppointmentStatusResponse"/>
+    </operation>
+  </portType>
+
+  <binding name="ReservationBinding" type="tns:ReservationPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="GetAppointmentStatus">
+      <soap:operation soapAction="GetAppointmentStatus"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <service name="ReservationSoapService">
+    <port name="ReservationPort" binding="tns:ReservationBinding">
+      <soap:address location="http://localhost:4002/soap"/>
+    </port>
+  </service>
+</definitions>
