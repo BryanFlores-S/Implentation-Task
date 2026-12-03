@@ -1,5 +1,7 @@
 ﻿# UCE Reserve — Reservation and Appointment System
 
+ ## Group members: - ( Chalan David , Chicango Alexander , Flroes Bryan , Males Mateo  )
+
 Full-stack modern web application built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **Express 5**, **Prisma 8 (PostgreSQL)**, **WebSockets**, **GraphQL**, **gRPC**, and **SOAP** for the **Web Programming** course (7th Semester, Universidad Central del Ecuador).
 
 - **Team Members:** Bryan Flores (Backend, PostgreSQL/Prisma 8, Auth/RBAC, WebSockets, Webhooks, gRPC, OWASP Hardening, SSG/ISR/Jamstack, C4 Docs) & Mateo Males (Frontend MVP UI, Zustand, TanStack Query, Forms, SSR/CSR, UI Library Demos, GraphQL, SOAP, Compliance & QA Docs).
