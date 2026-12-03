@@ -20,11 +20,11 @@ router.get('/summary', requireAuth, async (req, res) => {
 
   const summary: Record<string, number> = {
     totalAppointments: appointments.length,
-    pendingAppointments: appointments.filter((a) => a.status === 'PENDING').length,
-    confirmedAppointments: appointments.filter((a) => a.status === 'CONFIRMED').length,
-    completedAppointments: appointments.filter((a) => a.status === 'COMPLETED').length,
-    cancelledAppointments: appointments.filter((a) => a.status === 'CANCELLED').length,
-    activeServices: services.length,
+    pendingCount: appointments.filter((a) => a.status === 'PENDING').length,
+    confirmedCount: appointments.filter((a) => a.status === 'CONFIRMED').length,
+    completedCount: appointments.filter((a) => a.status === 'COMPLETED').length,
+    cancelledCount: appointments.filter((a) => a.status === 'CANCELLED').length,
+    activeServicesCount: services.length,
     unreadNotifications: notifications.length,
   };
 

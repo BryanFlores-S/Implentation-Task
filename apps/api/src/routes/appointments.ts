@@ -11,7 +11,10 @@ const router = Router();
 const APPOINTMENT_STATUSES = ['PENDING', 'CONFIRMED', 'CANCELLED', 'COMPLETED'] as const;
 
 const listAppointmentsQuerySchema = z.object({
-  status: z.enum(APPOINTMENT_STATUSES).optional(),
+  status: z.preprocess(
+    (v) => (v === '' || v === 'ALL' ? undefined : v),
+    z.enum(APPOINTMENT_STATUSES).optional()
+  ),
   search: z.string().trim().optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),

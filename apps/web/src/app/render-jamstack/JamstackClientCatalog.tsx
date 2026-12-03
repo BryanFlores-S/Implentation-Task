@@ -16,7 +16,8 @@ export function JamstackClientCatalog() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+    const rawApiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+    const apiBase = rawApiUrl.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
     let cancelled = false;
 
     async function load() {

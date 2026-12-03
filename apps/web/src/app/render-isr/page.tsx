@@ -34,7 +34,8 @@ async function fetchCatalogWithRevalidation(): Promise<{
   'use cache';
   cacheLife({ revalidate: 60 });
   const generatedAt = new Date().toISOString();
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+  const rawApiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+  const apiUrl = rawApiUrl.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
   try {
     const res = await fetch(`${apiUrl}/api/v1/services?limit=10`, {
       signal: AbortSignal.timeout(2000),

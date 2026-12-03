@@ -12,6 +12,7 @@ import dashboardRoutes from './routes/dashboard';
 import userRoutes from './routes/users';
 import webhookRoutes from './routes/webhooks';
 import aiRoutes from './routes/ai';
+import { graphqlRouter } from './graphql/schema';
 import { errorHandler } from './middleware/errorHandler';
 import { sendError, sendSuccess } from './utils/apiResponse';
 import { initWebSocketServer } from './ws/socketServer';
@@ -61,9 +62,7 @@ app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/webhooks', webhookRoutes);
 app.use('/api/v1/ai', aiRoutes);
-// Note: Mount Mateo's isolated GraphQL router here once merged from his branch:
-// import graphqlRouter from './graphql';
-// app.use('/api/v1/graphql', graphqlRouter);
+app.use('/api/v1/graphql', graphqlRouter);
 
 // 404 fallback for unmatched API routes
 app.use((_req, res) => {

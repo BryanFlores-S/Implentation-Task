@@ -36,6 +36,13 @@ async function main() {
       passwordHash,
       role: 'CLIENT',
     },
+    {
+      id: 'usr_04',
+      fullName: 'Mateo Males',
+      email: 'mateo@uce.edu.ec',
+      passwordHash,
+      role: 'STAFF',
+    },
   ];
   for (const user of users) {
     await db.orm.public.User.create(user);
@@ -154,7 +161,7 @@ async function main() {
     await db.orm.public.Notification.create(notification);
   }
 
-  console.log('Seed completed: 3 users, 5 services, 4 appointments, 2 notifications.');
+  console.log('Seed completed: 4 users, 5 services, 4 appointments, 2 notifications.');
 }
 
 main()
