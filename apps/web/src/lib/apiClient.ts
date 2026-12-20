@@ -51,9 +51,58 @@ export const apiClient = {
   },
 
   // Services
-  async getServices(search = ''): Promise<ApiResponse<ServiceDTO[]>> {
+  async getServices(search = '', page = 1, limit = 50): Promise<ApiResponse<ServiceDTO[]>> {
     if (USE_MOCK) return mockAdapter.getServices(search);
-    const { data } = await http.get('/services', { params: { search } });
+    const { data } = await http.get('/services', { params: { search, page, limit } });
+    return data;
+  },
+
+  async createService(payload: {
+    name: string;
+    description: string;
+    durationMinutes: number;
+    price: number;
+    isActive?: boolean;
+  }): Promise<ApiResponse<ServiceDTO>> {
+    if (USE_MOCK) return mockAdapter.createService(payload);
+    const { data } = await http.post('/services', payload);
+    return data;
+  },
+
+  async updateService(
+    id: string,
+    payload: Partial<{
+      name: string;
+      description: string;
+      durationMinutes: number;
+      price: number;
+      isActive: boolean;
+    }>
+  ): Promise<ApiResponse<ServiceDTO>> {
+    if (USE_MOCK) return mockAdapter.updateService(id, payload);
+    const { data } = await http.patch(`/services/${id}`, payload);
+    return data;
+  },
+
+  async deleteService(id: string): Promise<ApiResponse<{ id: string; deleted?: boolean; deactivated?: boolean }>> {
+    if (USE_MOCK) return mockAdapter.deleteService(id);
+    const { data } = await http.delete(`/services/${id}`);
+    return data;
+  },
+
+  // Users
+  async getUsers(params: { search?: string; role?: string; page?: number; limit?: number } = {}): Promise<ApiResponse<UserDTO[]>> {
+    if (USE_MOCK) return mockAdapter.getUsers(params);
+    const { data } = await http.get('/users', { params });
+    return data;
+  },
+
+  async updateUser(
+    id: string,
+    payload: { fullName?: string; role?: 'CLIENT' | 'STAFF' }
+  ): Promise<ApiResponse<UserDTO>> {
+    if (USE_MOCK) return mockAdapter.updateUser(id, payload);
+    const { data } = await http.patch(`/users/${id}`, payload);
     return data;
   },
 

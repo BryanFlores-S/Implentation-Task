@@ -150,6 +150,74 @@ export const mockAdapter = {
     };
   },
 
+  async createService(payload: {
+    name: string;
+    description: string;
+    durationMinutes: number;
+    price: number;
+    isActive?: boolean;
+  }): Promise<ApiResponse<ServiceDTO>> {
+    await delay();
+    const created: ServiceDTO = {
+      id: `srv_${Date.now()}`,
+      name: payload.name,
+      description: payload.description,
+      durationMinutes: payload.durationMinutes,
+      price: payload.price,
+      isActive: payload.isActive ?? true,
+    };
+    mockServices.push(created);
+    return { success: true, data: created, error: null };
+  },
+
+  async updateService(
+    id: string,
+    payload: Partial<ServiceDTO>
+  ): Promise<ApiResponse<ServiceDTO>> {
+    await delay();
+    const idx = mockServices.findIndex((s) => s.id === id);
+    if (idx === -1) {
+      return { success: false, data: null, error: { code: 'NOT_FOUND', message: 'Service not found' } };
+    }
+    mockServices[idx] = { ...mockServices[idx], ...payload };
+    return { success: true, data: mockServices[idx], error: null };
+  },
+
+  async deleteService(id: string): Promise<ApiResponse<{ id: string; deleted: boolean }>> {
+    await delay();
+    const idx = mockServices.findIndex((s) => s.id === id);
+    if (idx !== -1) mockServices.splice(idx, 1);
+    return { success: true, data: { id, deleted: true }, error: null };
+  },
+
+  async getUsers(params: { search?: string; role?: string; page?: number; limit?: number } = {}): Promise<ApiResponse<UserDTO[]>> {
+    await delay();
+    let list = [...mockUsers];
+    if (params.role && params.role !== 'ALL') {
+      list = list.filter((u) => u.role === params.role);
+    }
+    if (params.search) {
+      const q = params.search.toLowerCase();
+      list = list.filter(
+        (u) => u.fullName.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+      );
+    }
+    return { success: true, data: list, error: null, meta: { page: 1, limit: 20, total: list.length } };
+  },
+
+  async updateUser(
+    id: string,
+    payload: { fullName?: string; role?: 'CLIENT' | 'STAFF' }
+  ): Promise<ApiResponse<UserDTO>> {
+    await delay();
+    const idx = mockUsers.findIndex((u) => u.id === id);
+    if (idx === -1) {
+      return { success: false, data: null, error: { code: 'NOT_FOUND', message: 'User not found' } };
+    }
+    mockUsers[idx] = { ...mockUsers[idx], ...payload };
+    return { success: true, data: mockUsers[idx], error: null };
+  },
+
   async getAppointments(params: {
     status?: string;
     search?: string;

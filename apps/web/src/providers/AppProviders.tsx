@@ -19,6 +19,11 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   );
 
   const setUser = useAppStore((s) => s.setUser);
+  const darkMode = useAppStore((s) => s.darkMode);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+  }, [darkMode]);
 
   useEffect(() => {
     apiClient

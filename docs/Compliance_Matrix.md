@@ -1,15 +1,22 @@
-# Functional & Technical Compliance Matrix
+# Functional & Technical Compliance Matrix (Deliverable 4)
 
-| Req ID | Requirement / Rubric Criterion | Implementation Artifact | Owner | Status |
+**Project:** UCE Reserve — Reservation and Appointment System  
+**Course:** Web Programming (7th Semester, Universidad Central del Ecuador)  
+**Group Members:** Alexander Chicango, David Chalán, Bryan Flores, Mateo Males  
+
+| Req ID | Requirement / Rubric Criterion | Technical Implementation | Codebase Location | Verifiable Evidence |
 | :--- | :--- | :--- | :--- | :--- |
-| **RF-01** | Core CRUD for 3 related entities (Users, Services, Appointments) + pagination & filters | `apps/api/src/routes/*`, `apps/web/src/app/appointments/page.tsx` | Bryan & Mateo | Completed |
-| **RF-02** | Authentication & RBAC with at least 2 distinct roles (`CLIENT`, `STAFF`) | `apps/api/src/middleware/auth.ts`, `apps/web/src/app/login/page.tsx` | Bryan & Mateo | Completed |
-| **RF-03** | Dashboard with operational KPIs and recent activity | `apps/api/src/routes/dashboard.ts`, `apps/web/src/app/dashboard/page.tsx` | Bryan & Mateo | Completed |
-| **RF-04** | Real-time notifications via WebSockets (`ws`) | `apps/api/src/ws/`, `apps/web/src/components/WsNotificationBell.tsx` | Bryan & Mateo | Completed |
-| **RF-05** | Signed Webhook receiver with HMAC-SHA256 verification | `apps/api/src/routes/webhooks.ts` (`X-Webhook-Signature`) | Bryan | Completed |
-| **RF-06** | AI-assisted slot recommendation with human confirmation | `apps/api/src/routes/ai.ts`, `apps/web/src/components/AiSlotAssistant.tsx` | Bryan & Mateo | Completed |
-| **INT-01** | Multi-protocol interoperability (REST, GraphQL, gRPC, SOAP) | `/api/v1/*`, `/api/v1/graphql`, `services/grpc-demo/`, `services/soap-demo/` | Bryan & Mateo | Completed |
-| **RND-01** | Rendering strategy demonstrations (SSR, CSR, SSG, ISR, Jamstack) | `/render-ssr`, `/render-csr`, `/render-ssg`, `/render-isr`, `/render-jamstack` | Mateo & Bryan | Completed |
-| **UI-01** | Form libraries & UI kits comparison (RHF/Zod, Formik/Yup, Chakra, MUI) | `/appointments`, `/demos/formik`, `/demos/chakra`, `/demos/mui` | Mateo | Completed |
-| **A11Y-01** | WCAG accessibility & Dark/Light Mode support | `layout.tsx`, `Navbar.tsx`, `globals.css` | Mateo | Completed |
-| **SEC-01** | OWASP hardening (`SEG-01`..`SEG-08`, Zod validation, HttpOnly JWT, no stack traces) | `apps/api/src/middleware/*`, `docs/OWASP_Security_Matrix.md` | Bryan | Completed |
+| **RF-01** | Secure authentication (sign-in, sign-up, sign-out, session check) | `bcryptjs` (10 salt rounds) + JWT in `HttpOnly`, `SameSite=Lax` cookies | `apps/api/src/routes/auth.ts`, `apps/web/src/app/login/page.tsx` | `TC-02`: `POST /auth/login` sets `HttpOnly` cookie; `/auth/me` restores session on reload. |
+| **RF-02** | Authorization with at least two differentiated roles (`CLIENT`, `STAFF`) | `requireAuth` & `requireRole(['STAFF'])` middleware + ownership checks | `apps/api/src/middleware/auth.ts`, `apps/web/src/app/services/page.tsx` | `TC-02`: `CLIENT` receives `403 FORBIDDEN` on `POST /services`; `STAFF` unlocks confirmation & admin controls. |
+| **RF-03** | Full CRUD across 3 related entities (`User`, `Service`, `Appointment`) | Prisma 8 PostgreSQL models + REST endpoints + UI consoles | `apps/api/src/prisma/contract.prisma`, `apps/api/src/routes/*`, `apps/web/src/app/appointments/page.tsx`, `apps/web/src/app/services/page.tsx` | `TC-01`, `TC-03`: Persisted CRUD verified in PostgreSQL across Users, Services, and Appointments. |
+| **RF-04** | Forms with client/server validations and feedback | React Hook Form + Zod (`login`, `appointments`, `services`) & Formik + Yup demo | `apps/web/src/app/login/page.tsx`, `appointments/page.tsx`, `services/page.tsx`, `demos/formik/page.tsx` | `TC-04`: Invalid inputs blocked client-side and rejected with `400 VALIDATION_ERROR` server-side. |
+| **RF-05** | Search, status filters, and pagination | Query params `search`, `status`, `page`, `limit` with `meta` envelope | `apps/api/src/routes/appointments.ts`, `services.ts`, `users.ts` | `TC-03`: `GET /appointments?status=ALL&page=1&limit=5` returns paginated slice and total count. |
+| **RF-06** | Operational Dashboard with summary KPIs | Live SQL aggregate counts via `GET /api/v1/dashboard/summary` | `apps/api/src/routes/dashboard.ts`, `apps/web/src/app/dashboard/page.tsx` | `TC-03`: KPI cards update automatically via TanStack Query invalidation. |
+| **RF-07** | Event-driven & multi-protocol API communication | REST, WebSocket (`ws`), HMAC Webhook, GraphQL, gRPC, SOAP | `apps/api/src/ws/socketServer.ts`, `routes/webhooks.ts`, `graphql/schema.ts`, `services/grpc-demo/`, `services/soap-demo/` | `TC-05`–`TC-09`: WS broadcasts, HMAC webhook confirmation, GraphQL, gRPC, and SOAP verified live. |
+| **RF-08** | Responsive experience across mobile, tablet, and desktop | Tailwind CSS v4 mobile-first grid + responsive mobile menu drawer | `apps/web/src/components/Navbar.tsx`, `apps/web/src/app/*` | `TC-10`: Verified 375px mobile drawer, tablet grid, and 1280px+ desktop layouts. |
+| **RF-09** | Real database persistence | PostgreSQL 17.7 + Prisma 8 (`contract.prisma`, `db update`, `seed.ts`) | `apps/api/src/prisma/contract.prisma`, `apps/api/src/prisma/seed.ts` | `TC-01`: Seeded 4 users, 5 services, 4 appointments, 2 notifications; survives restarts. |
+| **RF-10** | Interface, network, and service error handling | Global `errorHandler.ts` JSON envelope + UI `role="alert"` banners | `apps/api/src/middleware/errorHandler.ts`, `apps/web/src/app/appointments/page.tsx`, `services/page.tsx` | `TC-04`: Standardized JSON error envelopes without stack traces; UI displays inline error alerts. |
+| **Unit 1** | TanStack Query, Tailwind, Zustand, RHF, Formik, Chakra, MUI | Core hooks + persisted Zustand store + isolated benchmark routes | `hooks/useBookingQueries.ts`, `store/useAppStore.ts`, `app/demos/{formik,chakra,mui}/page.tsx` | `TC-10`: All libraries render without CSS pollution; `darkMode` persists across reloads. |
+| **Unit 2** | SSR, CSR, SSG, ISR, Jamstack (No PWA) | Five isolated Next.js 16 App Router routes | `apps/web/src/app/render-{ssr,csr,ssg,isr,jamstack}/page.tsx` | `TC-11`: `next build` confirms SSR dynamic stream, CSR client fetch, SSG static, ISR 60s, Jamstack. |
+| **Unit 4** | OWASP Top 10 Security Controls (`SEG-01`–`SEG-08`) | Zod, `bcryptjs`, `HttpOnly` JWT, RBAC, Prisma ORM, `helmet`, CORS, HMAC, `npm audit` | `apps/api/src/index.ts`, `middleware/*`, `docs/OWASP_Security_Matrix.md` | `TC-12`: Security headers, RBAC denial (`403`), HMAC (`401`/`200`), and `npm audit` verified. |
+| **Unit 5** | UI/UX trends + AI-assisted interface with documented limits | Persisted Dark Mode, WCAG landmarks/labels/focus rings, AI Slot Assistant | `store/useAppStore.ts`, `layout.tsx`, `components/AiSlotAssistant.tsx`, `routes/ai.ts` | `TC-06`: Returns ranked slots with confidence, reason, and human-confirmation disclaimer. |

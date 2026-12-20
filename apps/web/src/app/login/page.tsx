@@ -5,17 +5,25 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import axios from 'axios';
 import { apiClient } from '@/lib/apiClient';
 import { useAppStore } from '@/store/useAppStore';
 
 const authSchema = z.object({
-  fullName: z.string().min(3, 'Full name must be at least 3 characters').optional().or(z.literal('')),
-  email: z.string().email('Enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-  role: z.enum(['CLIENT', 'STAFF']).optional(),
+  fullName: z.string().trim().min(2, 'Full name must be at least 2 characters').optional().or(z.literal('')),
+  email: z.string().trim().email('Enter a valid email address'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
 });
 
 type AuthFormValues = z.infer<typeof authSchema>;
+
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (axios.isAxiosError(err)) {
+    const apiErr = err.response?.data as { error?: { message?: string } } | undefined;
+    if (apiErr?.error?.message) return apiErr.error.message;
+  }
+  return fallback;
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,19 +40,22 @@ export default function LoginPage() {
     defaultValues: {
       email: 'bryan@uce.edu.ec',
       password: 'Password123!',
-      role: 'CLIENT',
     },
   });
 
   const onSubmit = async (values: AuthFormValues) => {
     setServerError(null);
+    if (isRegister && (!values.fullName || values.fullName.trim().length < 2)) {
+      setServerError('Full name must be at least 2 characters when creating an account.');
+      return;
+    }
+
     try {
       const res = isRegister
         ? await apiClient.register({
-            fullName: values.fullName || 'New User',
+            fullName: values.fullName!.trim(),
             email: values.email,
             password: values.password,
-            role: values.role || 'CLIENT',
           })
         : await apiClient.login({
             email: values.email,
@@ -58,24 +69,27 @@ export default function LoginPage() {
 
       setUser(res.data);
       router.push('/dashboard');
-    } catch {
-      setServerError('Unable to reach authentication server');
+    } catch (err) {
+      setServerError(extractErrorMessage(err, 'Unable to reach authentication server'));
     }
   };
 
   return (
     <div className="max-w-md mx-auto mt-10 p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
       <h1 className="text-2xl font-bold mb-2">
-        {isRegister ? 'Create Account' : 'Sign In to UCE Reserve'}
+        {isRegister ? 'Create Client Account' : 'Sign In to UCE Reserve'}
       </h1>
       <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
         {isRegister
-          ? 'Register as a client or staff coordinator.'
-          : 'Use bryan@uce.edu.ec (CLIENT) or mateo@uce.edu.ec (STAFF) in mock mode.'}
+          ? 'Public registration creates a CLIENT account. STAFF roles are assigned by coordinators.'
+          : 'Demo accounts: bryan@uce.edu.ec (CLIENT) or mateo@uce.edu.ec (STAFF) — Password123!'}
       </p>
 
       {serverError && (
-        <div role="alert" className="mb-4 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-sm text-rose-700 dark:text-rose-300">
+        <div
+          role="alert"
+          className="mb-4 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-sm text-rose-700 dark:text-rose-300"
+        >
           {serverError}
         </div>
       )}
@@ -129,22 +143,6 @@ export default function LoginPage() {
           )}
         </div>
 
-        {isRegister && (
-          <div>
-            <label htmlFor="role" className="block text-sm font-medium mb-1">
-              Account Role
-            </label>
-            <select
-              id="role"
-              {...register('role')}
-              className="w-full px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              <option value="CLIENT">CLIENT (Book Appointments)</option>
-              <option value="STAFF">STAFF (Manage &amp; Confirm)</option>
-            </select>
-          </div>
-        )}
-
         <button
           type="submit"
           disabled={isSubmitting}
@@ -157,7 +155,10 @@ export default function LoginPage() {
       <div className="mt-6 text-center">
         <button
           type="button"
-          onClick={() => setIsRegister((prev) => !prev)}
+          onClick={() => {
+            setServerError(null);
+            setIsRegister((prev) => !prev);
+          }}
           className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded"
         >
           {isRegister ? 'Already have an account? Sign in' : 'Need an account? Register here'}

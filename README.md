@@ -1,6 +1,10 @@
 ﻿# UCE Reserve — Reservation and Appointment System
 
- ## Group members: - ( Chalan David , Chicango Alexander , Flroes Bryan , Males Mateo  )
+## Group Members
+- Alexander Chicango
+- David Chalán
+- Bryan Flores
+- Mateo Males
 
 Full-stack modern web application built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **Express 5**, **Prisma 8 (PostgreSQL)**, **WebSockets**, **GraphQL**, **gRPC**, and **SOAP** for the **Web Programming** course (7th Semester, Universidad Central del Ecuador).
 
@@ -175,7 +179,7 @@ npm run dev:web
 | `POST` | `/graphql` | Public | GraphQL `services` query & `createQuickReservation` mutation |
 
 ### Frontend Routes (`http://localhost:3000`)
-- Core App: `/`, `/login`, `/dashboard`, `/appointments`
+- Core App: `/`, `/login`, `/dashboard`, `/appointments`, `/services`
 - Rendering Strategies: `/render-ssr`, `/render-csr`, `/render-ssg`, `/render-isr`, `/render-jamstack`
 - Library Demos: `/demos/formik`, `/demos/chakra`, `/demos/mui`
 
@@ -197,6 +201,6 @@ npm audit
 Additional documentation in `docs/`:
 - [C4 Architecture Diagrams](docs/C4_Architecture.md)
 - [OWASP Top 10 Security Matrix](docs/OWASP_Security_Matrix.md)
-- [Technical Report](docs/Technical_Report.md)
-- [Compliance Matrix](docs/Compliance_Matrix.md)
+- [Technical Report (Markdown)](docs/Technical_Report.md) | [Technical Report & QA PDF](docs/Technical_Report_and_QA_Documentation.pdf)
+- [Compliance Matrix (Markdown)](docs/Compliance_Matrix.md) | [Compliance Matrix PDF](docs/Compliance_Matrix.pdf)
 - [Test Evidence](docs/Test_Evidence.md)
